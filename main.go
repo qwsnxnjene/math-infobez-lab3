@@ -30,7 +30,7 @@ func menuManualCheck() {
 	for x := 0; x < 9; x++ {
 		t.C[x] = cipherOut(x, s, 7, P)
 	}
-	showSystem(t)
+	showDetailedSystem(t)
 	fmt.Println()
 	key := findKey(t, true)
 	if key == 7 {
