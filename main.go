@@ -33,9 +33,9 @@ func menuManualCheck() {
 	showDetailedSystem(t)
 	fmt.Println()
 	key := findKey(t, true)
-	if key == 7 {
-		fmt.Println("Как в пособии: K = 0111 = 7")
-	}
+	//if key == 7 {
+	//	fmt.Println("Как в пособии: K = 0111 = 7")
+	//}
 }
 
 // пункт 2: системы (3.1) и (3.2)

@@ -2,11 +2,9 @@ package main
 
 import "fmt"
 
-// showApproximationDetails prints the linear approximation table and the
-// selected approximation for each output bit of the S-box.
 func showApproximationDetails(s []int) {
 	T := buildLAT(s)
-	fmt.Println("\nТаблица линейных аппроксимаций T[b][a] = N(a·X = b·Y) - 8:")
+	fmt.Println("\nТаблица линейной аппроксимации:")
 	fmt.Print(" b\\a  ")
 	for a := 0; a < 16; a++ {
 		fmt.Printf(" %2X", a)
@@ -19,14 +17,14 @@ func showApproximationDetails(s []int) {
 		}
 		fmt.Println()
 	}
-	fmt.Println("Строка b задаёт маску битов Y, столбец a — маску битов X; знак показывает направление смещения.")
+	// fmt.Println("Строка b задаёт маску битов Y, столбец a — маску битов X; знак показывает направление смещения.")
 
 	aps := allApprox(s)
-	fmt.Println("\nВыбор уравнений (для каждого Yj берём наибольшее |T| в строке соответствующего бита):")
+	fmt.Println("\nВыбор уравнений:")
 	for j, ap := range aps {
 		b := 1 << (3 - j)
-		fmt.Printf("  Y%d: a = %X, T[%X][%X] = %d, c = %d; %s; совпадений %d из %d\n",
-			j, ap.a, b, ap.a, ap.t, ap.c, eqString(ap, j), len(s)-len(ap.errs), len(s))
+		fmt.Printf("  Y%d: a = %X, T[%X][%X] = %d; %s; совпадений %d из %d\n",
+			j, ap.a, b, ap.a, ap.t, eqString(ap, j), len(s)-len(ap.errs), len(s))
 	}
 
 	fmt.Println("\nПроверка выбранных аппроксимаций на всех входах:")
@@ -57,16 +55,16 @@ func showApproximationDetails(s []int) {
 
 func showApproxEquations(t task) {
 	aps := allApprox(t.sbox)
-	fmt.Println("\nСистема аппроксимаций (3.1):")
+	fmt.Println("\nСистема аппроксимаций:")
 	for j, ap := range aps {
 		fmt.Println("  " + eqString(ap, j))
 	}
-	fmt.Println("Err =", setString(errList(aps)))
+	fmt.Println("Ошибки =", setString(errList(aps)))
 }
 
 func showUEquations(t task) {
 	u := twoRounds(allApprox(t.sbox), t.P)
-	fmt.Printf("\nСистема (3.2), P = %v:\n", t.P)
+	fmt.Printf("\nСистема, P = %v:\n", t.P)
 	for i := 0; i < 4; i++ {
 		fmt.Printf("  u%d = %s\n", i, formString(u[i]))
 	}
@@ -87,17 +85,17 @@ func showDetailedSystem(t task) {
 	showApproximationDetails(t.sbox)
 	showApproxEquations(t)
 
-	fmt.Println("\nПереход от аппроксимаций s-блока к системе с u и k:")
-	fmt.Println("  Обозначим через X = (x0,...,x3) левую половину входа, а вход шифра возьмём (X, 0).")
-	fmt.Println("  В (3.1) каждый бит выхода s-блока Y заменяется линейной аппроксимацией.")
-	fmt.Println("  Поэтому приближённая функция раунда имеет вид f̂(L) = P(Ŝ(L) XOR K).")
-	fmt.Println("  Для раунда (L,R) -> (R XOR f̂(L), L) получаем:")
-	fmt.Println("    (L1,R1) = (f̂(X), X)")
-	fmt.Println("    (L2,R2) = (X XOR f̂(f̂(X)), f̂(X))")
-	fmt.Println("    (L3,R3) = (f̂(X) XOR f̂(X XOR f̂(f̂(X))), X XOR f̂(f̂(X)))")
-	fmt.Println("  Таблица C содержит правую половину после 3 раундов, значит C(X) ≈ R3.")
-	fmt.Println("  Обозначаем R3 через u: u = X XOR f̂(f̂(X)). Подстановка (3.1), ключа K и перестановки P")
-	fmt.Println("  даёт линейные уравнения u_i через x0..x7, k0..k3 и, возможно, константу.")
+	//fmt.Println("\nПереход от аппроксимаций s-блока к системе с u и k:")
+	//fmt.Println("  Обозначим через X = (x0,...,x3) левую половину входа, а вход шифра возьмём (X, 0).")
+	//fmt.Println("  В (3.1) каждый бит выхода s-блока Y заменяется линейной аппроксимацией.")
+	//fmt.Println("  Поэтому приближённая функция раунда имеет вид f̂(L) = P(Ŝ(L) XOR K).")
+	//fmt.Println("  Для раунда (L,R) -> (R XOR f̂(L), L) получаем:")
+	//fmt.Println("    (L1,R1) = (f̂(X), X)")
+	//fmt.Println("    (L2,R2) = (X XOR f̂(f̂(X)), f̂(X))")
+	//fmt.Println("    (L3,R3) = (f̂(X) XOR f̂(X XOR f̂(f̂(X))), X XOR f̂(f̂(X)))")
+	//fmt.Println("  Таблица C содержит правую половину после 3 раундов, значит C(X) ≈ R3.")
+	//fmt.Println("  Обозначаем R3 через u: u = X XOR f̂(f̂(X)). Подстановка (3.1), ключа K и перестановки P")
+	//fmt.Println("  даёт линейные уравнения u_i через x0..x7, k0..k3 и, возможно, константу.")
 	showUEquations(t)
 	showUEquationsForZeroRight(t)
 }
@@ -136,10 +134,10 @@ func findKey(t task, verbose bool) int {
 
 	var keyMask [4]int // бит j маски означает, что в уравнение i входит k_j
 	if verbose {
-		fmt.Println("Err =", setString(errs))
-		fmt.Println("\nПодставляем u_i ≈ C_i в уравнения (3.2) и переносим слагаемые по XOR:")
+		fmt.Println("Ошибки =", setString(errs))
+		/*fmt.Println("\nПодставляем u_i ≈ C_i в уравнения (3.2) и переносим слагаемые по XOR:")
 		fmt.Println("  ключевая часть = C_i XOR слагаемые с x XOR свободный член.")
-		fmt.Println("Система для определения ключа:")
+		fmt.Println("Система для определения ключа:")*/
 	}
 	for i := 0; i < 4; i++ {
 		keyMask[i] = (u[i] >> 8) & 15
@@ -202,7 +200,7 @@ func findKey(t task, verbose bool) int {
 	zBest := ""
 	for i := 0; i < 4; i++ {
 		if keyMask[i] == 0 {
-			zBest += "-"
+			zBest += "_"
 			continue
 		}
 		if votes[i][1] > votes[i][0] {
@@ -253,10 +251,8 @@ func findKey(t task, verbose bool) int {
 	}
 	if verbose {
 		fmt.Printf("\nK = %04b = %d", key, key)
-		if len(sols) != 1 {
-			fmt.Print("   (в систему вошли не все биты, выбран по таблице C)")
-		}
-		fmt.Printf("\nПроверка по таблице C: %d из %d\n", matches(t, key), t.useCnt)
+
+		// fmt.Printf("\nПроверка по таблице C: %d из %d\n", matches(t, key), t.useCnt)
 	}
 	return key
 }
